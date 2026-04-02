@@ -37,7 +37,7 @@
         </table>
 
         <h3 class="mt-4">Загальна сума: {{ total_price }} грн</h3>
-        <button class="btn btn-success mt-3">Оформити замовлення</button>
+        <a href="{% url 'checkout' %}" class="btn btn-success mt-3">Оформити замовлення</a>
     {% else %}
         <p class="text-muted">Ваше замовлення порожнє. Додайте страви з меню.</p>
     {% endif %}

@@ -1,3 +1,5 @@
+from urllib import request
+
 from django.shortcuts import redirect, render
 from django.shortcuts import redirect, get_object_or_404
 
@@ -55,5 +57,40 @@ def remove_from_order(request, dish_id):
                 del cart[str(dish_id)]
         request.session['cart'] = cart
     return redirect('view_cart')
+
+def checkout(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        phone = request.POST.get('phone')
+        adress = request.POST.get('adress')
+        payment_method = request.POST.get('payment_method')
+        comments = request.POST.get('comments')
+        cart = request.session.get('cart', {})
+        total_price = 0
+        for dish_id, quantity in cart.items():
+            dish = Dish.objects.get(id=dish_id)
+            total_price += dish.price * quantity
+        order = Order.objects.create(
+            user=request.user if request.user.is_authenticated else None,
+            name=name,
+            phone=phone,
+            adress=adress,
+            payment_method=payment_method,
+            comments=comments,
+            total_price=total_price
+        )
+        for dish_id, quantity in cart.items():
+            dish = Dish.objects.get(id=dish_id)
+            DishInOrder.objects.create(
+                order=order,
+                dish=dish,
+                quantity=quantity
+            )
+        # Очищення кошика після оформлення замовлення
+        del request.session['cart']
+        return redirect('home')
+    return render(request, 'checkout.html')
+
+
 
 # Create your views here.
